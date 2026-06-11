@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz LGBTQIA+</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E40303;
+    --orange: #FF8C00;
+    --yellow: #FFED00;
+    --green: #008026;
+    --blue: #004DFF;
+    --violet: #750787;
+    --bg: #0a0a0a;
+    --card: #141414;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Rainbow bar top */
+  .rainbow-bar {
+    height: 6px;
+    background: linear-gradient(90deg,
+      var(--red) 0%, var(--red) 16.6%,
+      var(--orange) 16.6%, var(--orange) 33.2%,
+      var(--yellow) 33.2%, var(--yellow) 49.8%,
+      var(--green) 49.8%, var(--green) 66.4%,
+      var(--blue) 66.4%, var(--blue) 83%,
+      var(--violet) 83%, var(--violet) 100%
+    );
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── TELA INICIAL ─── */
+  .hero-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 14vw, 100px);
+    line-height: .9;
+    background: linear-gradient(135deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .input-group label {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+
+  .input-group input {
+    background: var(--card);
+    border: 2px solid #222;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 18px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .input-group input:focus { border-color: var(--blue); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 40px;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    text-decoration: none;
+    width: 100%;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--violet));
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(0, 77, 255, .35);
+  }
+
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid #222;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 2px solid #333;
+    width: auto;
+    padding: 12px 24px;
+    font-size: 14px;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    gap: 16px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: #1e1e1e;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--blue), var(--violet));
+    transition: width .4s ease;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 36px 32px;
+    margin-bottom: 20px;
+    border: 1px solid #1e1e1e;
+  }
+
+  .question-category {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: #1e1e1e;
+  }
+
+  .question-text {
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 480px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .option-btn {
+    background: var(--card);
+    border: 2px solid #222;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.4;
+    transition: border-color .15s, background .15s, transform .1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: #444;
+    transform: translateY(-1px);
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(0, 128, 38, .15);
+    color: #4ade80;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(228, 3, 3, .12);
+    color: #f87171;
+  }
+
+  .option-btn.reveal-correct {
+    border-color: var(--green);
+    background: rgba(0, 128, 38, .08);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-strip {
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    margin-top: 0;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .feedback-strip.show { display: block; animation: fadeIn .3s ease; }
+  .feedback-strip.ok { background: rgba(0,128,38,.15); border: 1px solid rgba(0,128,38,.3); color: #4ade80; }
+  .feedback-strip.fail { background: rgba(228,3,3,.12); border: 1px solid rgba(228,3,3,.25); color: #f87171; }
+
+  .next-btn-wrap { margin-top: 20px; }
+
+  /* ─── RESULTADO ─── */
+  .result-hero {
+    text-align: center;
+    padding: 48px 0 40px;
+  }
+
+  .score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: conic-gradient(var(--blue) var(--pct), #1e1e1e var(--pct));
+  }
+
+  .score-inner {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+  }
+
+  .score-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--blue), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+
+  .result-msg { color: var(--muted); font-size: 16px; margin-bottom: 40px; line-height: 1.5; }
+
+  .result-actions { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ─── PLACAR ─── */
+  .placar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    margin-bottom: 8px;
+  }
+
+  .placar-sub { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+
+  .placar-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+
+  .placar-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px 20px;
+    border: 1px solid #1e1e1e;
+    animation: fadeIn .3s ease both;
+  }
+
+  .placar-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .rank-1 { color: #FFD700; }
+  .rank-2 { color: #C0C0C0; }
+  .rank-3 { color: #CD7F32; }
+
+  .placar-name { flex: 1; font-weight: 700; font-size: 16px; }
+  .placar-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--blue);
+  }
+
+  .placar-pct { font-size: 12px; color: var(--muted); }
+  .placar-empty { text-align: center; color: var(--muted); padding: 40px; font-size: 15px; }
+
+  .flag-chip {
+    font-size: 20px;
+    display: inline-block;
+  }
+
+  /* Confetti */
+  .confetti-wrap {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+  }
+
+  .cf {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rainbow-bar"></div>
+
+<div class="container">
+
+  <!-- ═══ TELA INICIAL ═══ -->
+  <div class="screen active" id="screen-start">
+    <div class="hero-logo">LGBTQIA+</div>
+    <p class="hero-subtitle">Teste seus conhecimentos sobre identidades, orientações e direitos da comunidade LGBTQIA+.</p>
+
+    <div class="input-group">
+      <label>Seu nome</label>
+      <input type="text" id="player-name" placeholder="Como devemos te chamar?" maxlength="30" autocomplete="off">
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <button class="btn btn-primary" onclick="startQuiz()">🏳️‍🌈 Começar o Quiz</button>
+      <button class="btn btn-secondary" onclick="showScreen('screen-placar')">🏆 Ver Placar</button>
+    </div>
+  </div>
+
+  <!-- ═══ TELA QUIZ ═══ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="q-counter" id="q-counter">1 / 12</div>
+    </div>
+
+    <div class="question-card">
+      <span class="question-category" id="q-category"></span>
+      <p class="question-text" id="q-text"></p>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="feedback-strip" id="feedback"></div>
+
+    <div class="next-btn-wrap" id="next-btn-wrap" style="display:none">
+      <button class="btn btn-primary" onclick="nextQuestion()">Próxima →</button>
+    </div>
+  </div>
+
+  <!-- ═══ TELA RESULTADO ═══ -->
+  <div class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="score-circle" id="score-circle">
+        <div class="score-inner">
+          <div class="score-number" id="score-display">0</div>
+          <div class="score-label">pontos</div>
+        </div>
+      </div>
+      <h2 class="result-title" id="result-title">Parabéns!</h2>
+      <p class="result-msg" id="result-msg"></p>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="restartQuiz()">🔄 Jogar Novamente</button>
+      <button class="btn btn-secondary" onclick="showScreen('screen-placar')">🏆 Ver Placar</button>
+    </div>
+  </div>
+
+  <!-- ═══ TELA PLACAR ═══ -->
+  <div class="screen" id="screen-placar">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:4px;">
+      <div class="placar-title">🏆 Placar</div>
+      <button class="btn btn-outline" onclick="clearScores()">Limpar</button>
+    </div>
+    <p class="placar-sub">Os melhores resultados do quiz</p>
+    <div class="placar-list" id="placar-list"></div>
+    <button class="btn btn-secondary" onclick="showScreen('screen-start')">← Início</button>
+  </div>
+
+</div>
+
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+const QUESTIONS = [
+  {
+    category: "Identidade",
+    question: "O que significa a letra 'L' em LGBTQIA+?",
+    options: ["Lésbicas", "Liberal", "Livre", "Latino"],
+    correct: 0,
+    explanation: "L representa Lésbicas — mulheres que sentem atração afetivossexual por outras mulheres."
+  },
+  {
+    category: "Identidade",
+    question: "O que significa 'Assexual'?",
+    options: [
+      "Pessoa que se identifica com o gênero oposto",
+      "Pessoa que não sente atração afetivossexual por outras pessoas",
+      "Pessoa que sente atração por ambos os gêneros",
+      "Pessoa que rejeita rótulos de gênero"
+    ],
+    correct: 1,
+    explanation: "Assexuais não sentem atração afetivossexual por outras pessoas, independentemente do gênero."
+  },
+  {
+    category: "Gênero",
+    question: "O que é uma pessoa transgênero?",
+    options: [
+      "Pessoa que sente atração por mais de um gênero",
+      "Pessoa que não tem religião",
+      "Pessoa que se identifica com um gênero diferente do designado ao nascer",
+      "Pessoa que apoia os direitos LGBTQIA+"
+    ],
+    correct: 2,
+    explanation: "Transgênero/Transexual é quem se identifica com um gênero contrário ao que foi designado no nascimento."
+  },
+  {
+    category: "Identidade",
+    question: "O que significa ser 'Intersexo' (letra I)?",
+    options: [
+      "Ser atraído por pessoas intersticiais",
+      "Ter características biológicas que não se encaixam nas definições típicas de masculino ou feminino",
+      "Identificar-se com múltiplos gêneros ao mesmo tempo",
+      "Não ter orientação sexual definida"
+    ],
+    correct: 1,
+    explanation: "Intersexo refere-se a pessoas cujo desenvolvimento sexual corporal (hormônios, genitais, cromossomos) não corresponde à norma binária."
+  },
+  {
+    category: "Orientação",
+    question: "Uma pessoa bissexual é atraída por:",
+    options: [
+      "Apenas pessoas do mesmo gênero",
+      "Apenas pessoas do gênero oposto",
+      "Homens e mulheres, de forma afetivossexual",
+      "Nenhuma pessoa"
+    ],
+    correct: 2,
+    explanation: "Bissexuais sentem atração afetivossexual tanto por homens quanto por mulheres."
+  },
+  {
+    category: "Identidade",
+    question: "O que o '+' ao final de LGBTQIA+ representa?",
+    options: [
+      "Apenas aliados heterossexuais",
+      "Todas as demais orientações e identidades de gênero não listadas",
+      "Pessoas de múltiplas culturas",
+      "Um símbolo matemático sem significado especial"
+    ],
+    correct: 1,
+    explanation: "O + acolhe todas as diversas possibilidades de orientação sexual e/ou identidade de gênero que existem e não estão explicitamente listadas na sigla."
+  },
+  {
+    category: "Gênero",
+    question: "O que é 'Não-binário' (também ligado ao Q de Queer)?",
+    options: [
+      "Pessoa que usa apenas computadores",
+      "Pessoa que transita entre o gênero masculino e feminino sem se identificar completamente com nenhum",
+      "Pessoa que é atraída por robôs",
+      "Pessoa que tem dupla cidadania"
+    ],
+    correct: 1,
+    explanation: "Pessoas queer ou não-binárias transitam entre o gênero masculino e feminino, não se identificando inteiramente com nenhum dos dois."
+  },
+  {
+    category: "Cultura",
+    question: "Travestis são uma identidade de gênero especialmente expressiva em qual região?",
+    options: ["Europa Ocidental", "América do Norte", "América Latina", "Ásia Oriental"],
+    correct: 2,
+    explanation: "Travesti é uma identidade de gênero principalmente latino-americana. São pessoas que vivem uma construção feminina de gênero, usando sempre o pronome ela."
+  },
+  {
+    category: "Direitos",
+    question: "Qual é o pronome correto a ser usado ao se referir a uma travesti?",
+    options: ["Ele", "Ela", "Elu", "Qualquer um serve"],
+    correct: 1,
+    explanation: "Travestis usam sempre o pronome ela, pois vivem uma construção feminina de gênero."
+  },
+  {
+    category: "Orientação",
+    question: "Um homem gay se sente atraído por:",
+    options: ["Mulheres", "Qualquer gênero", "Outros homens", "Nenhuma pessoa"],
+    correct: 2,
+    explanation: "Gays são homens que sentem atração afetivossexual por outros homens."
+  },
+  {
+    category: "Conceitos",
+    question: "Qual a diferença entre identidade de gênero e orientação sexual?",
+    options: [
+      "São a mesma coisa",
+      "Identidade de gênero é com quem você é atraído; orientação é como você se identifica",
+      "Identidade de gênero é como você se identifica internamente; orientação é por quem você sente atração",
+      "Nenhuma das anteriores"
+    ],
+    correct: 2,
+    explanation: "Identidade de gênero refere-se a como a pessoa se identifica internamente (homem, mulher, não-binário etc.), enquanto orientação sexual diz respeito a quem ela sente atração."
+  },
+  {
+    category: "Sigla",
+    question: "Qual das alternativas representa corretamente o que cada letra da sigla significa?",
+    options: [
+      "L=Lésbicas, G=Gays, B=Bissexuais, T=Transgêneros",
+      "L=Livres, G=Gêneros, B=Binários, T=Trans",
+      "L=Lésbicas, G=Gênero, B=Binário, T=Transgêneros",
+      "L=Livres, G=Gays, B=Bissexuais, T=Transgêneros"
+    ],
+    correct: 0,
+    explanation: "L=Lésbicas, G=Gays, B=Bissexuais, T=Transexuais/Transgêneros — as quatro letras iniciais da sigla LGBTQIA+."
+  }
+];
+
+const TOTAL = QUESTIONS.length;
+let currentQ = 0;
+let score = 0;
+let playerName = "";
+let shuffled = [];
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - .5);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-placar') renderPlacar();
+}
+
+function startQuiz() {
+  playerName = document.getElementById('player-name').value.trim() || "Anônimo";
+  shuffled = shuffle(QUESTIONS);
+  currentQ = 0;
+  score = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffled[currentQ];
+  document.getElementById('q-counter').textContent = `${currentQ + 1} / ${TOTAL}`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / TOTAL) * 100}%`;
+
+  const catEl = document.getElementById('q-category');
+  catEl.textContent = q.category;
+  catEl.style.color = categoryColor(q.category);
+
+  document.getElementById('q-text').textContent = q.question;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  // Shuffle options keeping track of correct answer
+  const indices = shuffle([0, 1, 2, 3]);
+  const correctText = q.options[q.correct];
+
+  indices.forEach(i => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = q.options[i];
+    btn.dataset.isCorrect = (q.options[i] === correctText) ? "true" : "false";
+    btn.onclick = () => selectAnswer(btn, q, correctText);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback-strip';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn-wrap').style.display = 'none';
+}
+
+function categoryColor(cat) {
+  const map = {
+    "Identidade": "#60a5fa",
+    "Gênero": "#c084fc",
+    "Orientação": "#f97316",
+    "Direitos": "#4ade80",
+    "Cultura": "#fbbf24",
+    "Conceitos": "#f472b6",
+    "Sigla": "#38bdf8"
+  };
+  return map[cat] || "#888";
+}
+
+function selectAnswer(btn, q, correctText) {
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.isCorrect === "true") b.classList.add('reveal-correct');
+  });
+
+  const fb = document.getElementById('feedback');
+  if (btn.dataset.isCorrect === "true") {
+    btn.classList.add('correct');
+    score++;
+    fb.className = 'feedback-strip ok show';
+    fb.textContent = `✅ Correto! ${q.explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback-strip fail show';
+    fb.textContent = `❌ Incorreto. ${q.explanation}`;
+  }
+
+  document.getElementById('next-btn-wrap').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= TOTAL) {
+    endQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+async function endQuiz() {
+  const pct = Math.round((score / TOTAL) * 100);
+
+  // Update progress bar to 100%
+  document.getElementById('progress-fill').style.width = '100%';
+
+  // Save score (async - sends to Google Sheets)
+  await saveScore(playerName, score, TOTAL);
+
+  // Show result screen
+  showScreen('screen-result');
+
+  // Animate score circle
+  const circle = document.getElementById('score-circle');
+  circle.style.setProperty('--pct', `${pct * 3.6}deg`);
+  document.getElementById('score-display').textContent = score;
+
+  // Titles
+  let title, msg;
+  if (pct === 100) {
+    title = "Perfeito! 🏳️‍🌈";
+    msg = "Você acertou tudo! Você é um verdadeiro aliado e conhece profundamente a comunidade LGBTQIA+.";
+    launchConfetti();
+  } else if (pct >= 75) {
+    title = "Muito bem!";
+    msg = `${score} de ${TOTAL} corretas. Você conhece bastante sobre a comunidade LGBTQIA+. Continue aprendendo!`;
+  } else if (pct >= 50) {
+    title = "Bom esforço!";
+    msg = `${score} de ${TOTAL} corretas. Há muito para aprender ainda. Que tal revisar o infográfico e tentar de novo?`;
+  } else {
+    title = "Continue aprendendo!";
+    msg = `${score} de ${TOTAL} corretas. O conhecimento sobre a comunidade LGBTQIA+ é um ato de amor e respeito. Tente novamente!`;
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+}
+
+function restartQuiz() {
+  showScreen('screen-start');
+}
+
+// ─── CONFIGURAÇÃO ───
+// Cole aqui a URL do seu Google Apps Script após publicar:
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWy0pSCN1itRgTWeH2jFiuOQB6u7egEixKSe3CIJiDuDimSSpAj5CCDzkMRfypl1Ldxg/exec";
+
+// ─── PLACAR ───
+async function saveScore(name, points, total) {
+  const pct = Math.round((points / total) * 100);
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, points, total, pct, date: new Date().toISOString() })
+    });
+  } catch (e) {
+    console.warn("Erro ao salvar no placar:", e);
+  }
+}
+
+async function getScores() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + "?action=get");
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function clearScores() {
+  alert("Para limpar o placar, acesse diretamente a planilha do Google Sheets.");
+}
+
+async function renderPlacar() {
+  const list = document.getElementById('placar-list');
+  list.innerHTML = '<div class="placar-empty">⏳ Carregando placar...</div>';
+
+  const scores = await getScores();
+
+  if (!scores.length) {
+    list.innerHTML = '<div class="placar-empty">Nenhuma pontuação ainda. Seja o primeiro! 🏳️‍🌈</div>';
+    return;
+  }
+
+  const medals = ['🥇', '🥈', '🥉'];
+  const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+  list.innerHTML = scores.map((s, i) => `
+    <div class="placar-item" style="animation-delay:${i * 0.05}s">
+      <div class="placar-rank ${rankClasses[i] || ''}">${medals[i] || (i + 1)}</div>
+      <div>
+        <div class="placar-name">${escapeHtml(s.name)}</div>
+        <div class="placar-pct">${s.pct}% de acerto</div>
+      </div>
+      <div class="placar-score">${s.points}/${s.total}</div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── CONFETTI ───
+function launchConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#E40303','#FF8C00','#FFED00','#008026','#004DFF','#750787','#fff'];
+  for (let i = 0; i < 120; i++) {
+    const cf = document.createElement('div');
+    cf.className = 'cf';
+    cf.style.left = Math.random() * 100 + 'vw';
+    cf.style.top = '-20px';
+    cf.style.background = colors[Math.floor(Math.random() * colors.length)];
+    cf.style.width = (6 + Math.random() * 8) + 'px';
+    cf.style.height = (6 + Math.random() * 8) + 'px';
+    cf.style.animationDuration = (2 + Math.random() * 2) + 's';
+    cf.style.animationDelay = Math.random() * 1.5 + 's';
+    wrap.appendChild(cf);
+  }
+  setTimeout(() => { wrap.innerHTML = ''; }, 5000);
+}
+
+// Allow Enter key on name input
+document.getElementById('player-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startQuiz();
+});
+</script>
+</body>
+</html>
