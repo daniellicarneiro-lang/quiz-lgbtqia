@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz LGBTQIA+</title>
+<title>Quiz LGBTQIAPN+</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -394,8 +394,8 @@
 
   <!-- ═══ TELA INICIAL ═══ -->
   <div class="screen active" id="screen-start">
-    <div class="hero-logo">LGBTQIA+</div>
-    <p class="hero-subtitle">Teste seus conhecimentos sobre identidades, orientações e direitos da comunidade LGBTQIA+.</p>
+    <div class="hero-logo">LGBTQIAPN+</div>
+    <p class="hero-subtitle">Teste seus conhecimentos sobre identidades, orientações e direitos da comunidade LGBTQIAPN+.</p>
 
     <div class="input-group">
       <label>Seu nome</label>
@@ -469,7 +469,7 @@
 const QUESTIONS = [
   {
     category: "Identidade",
-    question: "O que significa a letra 'L' em LGBTQIA+?",
+    question: "O que significa a letra 'L' em LGBTQIAPN+?",
     options: ["Lésbicas", "Liberal", "Livre", "Latino"],
     correct: 0,
     explanation: "L representa Lésbicas — mulheres que sentem atração afetivossexual por outras mulheres."
@@ -493,7 +493,7 @@ const QUESTIONS = [
       "Pessoa que sente atração por mais de um gênero",
       "Pessoa que não tem religião",
       "Pessoa que se identifica com um gênero diferente do designado ao nascer",
-      "Pessoa que apoia os direitos LGBTQIA+"
+      "Pessoa que apoia os direitos LGBTQIAPN+"
     ],
     correct: 2,
     explanation: "Transgênero/Transexual é quem se identifica com um gênero contrário ao que foi designado no nascimento."
@@ -524,7 +524,7 @@ const QUESTIONS = [
   },
   {
     category: "Identidade",
-    question: "O que o '+' ao final de LGBTQIA+ representa?",
+    question: "O que o '+' ao final de LGBTQIAPN+ representa?",
     options: [
       "Apenas aliados heterossexuais",
       "Todas as demais orientações e identidades de gênero não listadas",
@@ -589,7 +589,7 @@ const QUESTIONS = [
       "L=Livres, G=Gays, B=Bissexuais, T=Transgêneros"
     ],
     correct: 0,
-    explanation: "L=Lésbicas, G=Gays, B=Bissexuais, T=Transexuais/Transgêneros — as quatro letras iniciais da sigla LGBTQIA+."
+    explanation: "L=Lésbicas, G=Gays, B=Bissexuais, T=Transexuais/Transgêneros — as quatro letras iniciais da sigla LGBTQIAPN+."
   }
 ];
 
@@ -715,17 +715,17 @@ async function endQuiz() {
   let title, msg;
   if (pct === 100) {
     title = "Perfeito! 🏳️‍🌈";
-    msg = "Você acertou tudo! Você é um verdadeiro aliado e conhece profundamente a comunidade LGBTQIA+.";
+    msg = "Você acertou tudo! Você é um verdadeiro aliado e conhece profundamente a comunidade LGBTQIAPN+.";
     launchConfetti();
   } else if (pct >= 75) {
     title = "Muito bem!";
-    msg = `${score} de ${TOTAL} corretas. Você conhece bastante sobre a comunidade LGBTQIA+. Continue aprendendo!`;
+    msg = `${score} de ${TOTAL} corretas. Você conhece bastante sobre a comunidade LGBTQIAPN+. Continue aprendendo!`;
   } else if (pct >= 50) {
     title = "Bom esforço!";
     msg = `${score} de ${TOTAL} corretas. Há muito para aprender ainda. Que tal revisar o infográfico e tentar de novo?`;
   } else {
     title = "Continue aprendendo!";
-    msg = `${score} de ${TOTAL} corretas. O conhecimento sobre a comunidade LGBTQIA+ é um ato de amor e respeito. Tente novamente!`;
+    msg = `${score} de ${TOTAL} corretas. O conhecimento sobre a comunidade LGBTQIAPN+ é um ato de amor e respeito. Tente novamente!`;
   }
 
   document.getElementById('result-title').textContent = title;
